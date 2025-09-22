@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 20px;
+        }
+        
+        .login-card {
+            width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .login-body {
+            padding: 30px;
+        }
+        
+        .dashboard-container {
+            display: none;
+        }
+        
+        .sidebar {
+            background: var(--primary);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 60px;
+            width: 250px;
+        }
+        
+        .sidebar a {
+            color: white;
+            padding: 15px 20px;
+            display: block;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar a:hover {
+            background: var(--secondary);
+        }
+        
+        .sidebar a.active {
+            background: var(--secondary);
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: calc(100% - 250px);
+            margin-left: 250px;
+            z-index: 1000;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background: var(--primary);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        .stat-card h2 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .attendance-btn {
+            font-size: 1.2rem;
+            padding: 15px 30px;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .table th {
+            background: var(--light);
+        }
+        
+        .badge-pending {
+            background: var(--warning);
+        }
+        
+        .badge-approved {
+            background: var(--success);
+        }
+        
+        .badge-rejected {
+            background: var(--danger);
+        }
+        
+        .punch-in {
+            background: var(--success);
+            border: none;
+        }
+        
+        .punch-out {
+            background: var(--danger);
+            border: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+        }
+        
+        .employee-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div class="login-container" id="login-section">
+        <div class="login-card">
+            <div class="login-header">
+                <h3><i class="fas fa-building me-2"></i>Company Management System</h3>
+                <p class="mb-0">Sign in to your account</p>
+            </div>
+            <div class="login-body">
+                <div class="mb-3">
+                    <label class="form-label">Email address</label>
+                    <input type="email" class="form-control" id="login-email" placeholder="name@example.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="login-password" placeholder="Enter your password">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="login-role">
+                        <option value="employee">Employee</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary w-100" id="login-btn">Sign In</button>
+                
+                <div class="text-center mt-3">
+                    <p class="mb-0">Default Admin Credentials</p>
+                    <p class="small text-muted">Email: admin@company.com | Password: admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Alert -->
+    <div class="alert alert-success notification" id="notification" role="alert">
+        <span id="notification-msg"></span>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div class="dashboard-container" id="dashboard-section">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h4 class="text-center mb-4" id="sidebar-username">User Name</h4>
+            <div id="admin-menu">
+                <a href="#" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+                <a href="#" data-section="tasks"><i class="fas fa-tasks me-2"></i>Task Management</a>
+                <a href="#" data-section="attendance"><i class="fas fa-calendar-check me-2"></i>Attendance</a>
+                <a href="#" data-section="expenses"><i class="fas fa-receipt me-2"></i>Expense Approval</a>
+                <a href="#" data-section="assets"><i class="fas fa-laptop me-2"></i>Asset Management</a>
+                <a href="#" data-section="salary"><i class="fas fa-money-bill-wave me-2"></i>Salary Management</a>
+                <a href="#" data-section="employees"><i class="fas fa-users me-2"></i>Employee Management</a>
+            </div>
+            <div id="employee-menu" style="display: none;">
+                <a href="#" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a>
+                <a href="#" data-section="tasks"><i class="fas fa-tasks me-2"></i>My Tasks</a>
+                <a href="#" data-section="attendance"><i class="fas fa-calendar-check me-2"></i>Attendance</a>
+                <a href="#" data-section="expenses"><i class="fas fa-receipt me-2"></i>Expense Claims</a>
+                <a href="#" data-section="assets"><i class="fas fa-laptop me-2"></i>My Assets</a>
+                <a href="#" data-section="salary"><i class="fas fa-money-bill-wave me-2"></i>Salary Details</a>
+            </div>
+            <a href="#" id="logout-btn"><i class="fas fa-sign-out-alt me-2"></i>Logout</a>
+        </div>
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid">
+                <button class="navbar-toggler" type="button">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="d-flex align-items-center">
+                    <span id="navbar-username">User Name</span>
+                    <span class="badge bg-primary ms-2" id="navbar-role">Role</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Section -->
+            <div class="section active" id="dashboard">
+                <h2 class="mb-4">Dashboard</h2>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <i class="fas fa-tasks"></i>
+                            <h2 id="task-count">0</h2>
+                            <p>Pending Tasks</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <i class="fas fa-calendar-check"></i>
+                            <h2 id="attendance-days">0</h2>
+                            <p>Attendance Days</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <i class="fas fa-receipt"></i>
+                            <h2 id="expense-pending">0</h2>
+                            <p>Pending Expenses</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <i class="fas fa-laptop"></i>
+                            <h2 id="asset-count">0</h2>
+                            <p>Assigned Assets</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Recent Tasks</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group" id="recent-tasks">
+                                    <!-- Tasks will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Recent Expenses</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group" id="recent-expenses">
+                                    <!-- Expenses will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Management Section -->
+            <div class="section" id="tasks">
+                <h2 class="mb-4" id="task-header">Task Management</h2>
+                
+                <!-- Admin Task View -->
+                <div id="admin-task-view">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Assign New Task</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="task-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Employee</label>
+                                            <select class="form-select" id="task-employee">
+                                                <!-- Employees will be populated here -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Due Date</label>
+                                            <input type="date" class="form-control" id="task-due-date">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Task Title</label>
+                                    <input type="text" class="form-control" id="task-title" placeholder="Enter task title">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Task Description</label>
+                                    <textarea class="form-control" id="task-description" rows="3" placeholder="Enter task description"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Assign Task</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Assigned Tasks</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Task</th>
+                                            <th>Assigned Date</th>
+                                            <th>Due Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-task-list">
+                                        <!-- Tasks will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Task View -->
+                <div id="employee-task-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">My Tasks</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Task</th>
+                                            <th>Assigned Date</th>
+                                            <th>Due Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employee-task-list">
+                                        <!-- Tasks will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Section -->
+            <div class="section" id="attendance">
+                <h2 class="mb-4" id="attendance-header">Attendance Management</h2>
+                
+                <!-- Admin Attendance View -->
+                <div id="admin-attendance-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-极">Employee Attendance Records</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-4">
+                                    <select class="form-select" id="attendance-employee">
+                                        <option value="all">All Employees</option>
+                                        <!-- Employees will be populated here -->
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="date" class="form-control" id="attendance-date">
+                                </div>
+                                <div class="col-md-4">
+                                    <button class="btn btn-primary w-100" id="filter-attendance">Filter</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Date</极>
+                                            <th>Punch In</th>
+                                            <th>Punch Out</th>
+                                            <th>Hours Worked</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-attendance-list">
+                                        <!-- Attendance records will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Attendance View -->
+                <div id="employee-attendance-view">
+                    <div class="card">
+                        <div class="card-header text-center">
+                            <h5 class="card-title mb-0">Today's Attendance</h5>
+                            <p class="text-muted mb-0" id="current-date">Loading date...</p>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-4">
+                                <h1 id="current-time">Loading time...</h1>
+                            </div>
+                            <div class="d-flex justify-content-center gap-3">
+                                <button class="btn btn-success btn-lg attendance-btn punch-in" id="punch-in-btn">
+                                    <i class="fas fa-fingerprint me-2"></i>Punch In
+                                </button>
+                                <button class="btn btn-danger btn-lg attendance-btn punch-out" disabled id="punch-out-btn">
+                                    <i class="fas fa-fingerprint me-2"></i>Punch Out
+                                </button>
+                            </div>
+                            <div class="mt-4">
+                                <p class="mb-1">Today's Status: <span class="badge bg-success" id="attendance-status">-</span></p>
+                                <p>Punch In Time: <span id="punch-in-time">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">My Attendance History</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Punch In</th>
+                                            <th>Punch Out</th>
+                                            <th>Hours Worked</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employee-attendance-list">
+                                        <!-- Attendance records will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expense Management Section -->
+            <div class="section" id="expenses">
+                <h2 class="mb-4" id="expense-header">Expense Management</h2>
+                
+                <!-- Admin Expense View -->
+                <div id="admin-expense-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Expense Approval Requests</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Category</th>
+                                            <th>Amount</th>
+                                            <th>Date</th>
+                                            <th>Description</th>
+                                            <th>Document</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-expense-list">
+                                        <!-- Expenses will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Expense View -->
+                <div id="employee-expense-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Submit New Expense</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="expense-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Expense Category</label>
+                                            <select class="form-select" id="expense-category">
+                                                <option value="food">Food (Max ₹500)</option>
+                                                <option value="transport">Transport (Max ₹500)</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Amount (₹)</label>
+                                            <input type="number" class="form-control" id="expense-amount" placeholder="Enter amount">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Expense Date</label>
+                                    <input type="date" class="form-control" id="expense-date">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" id="expense-description" rows="3" placeholder="Enter expense description"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Supporting Document</label>
+                                    <input type="file" class="form-control" id="expense-document" accept=".pdf,.doc,.docx">
+                                    <div class="form-text">Upload PDF or Word document (Max size 2MB)</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Submit Expense</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">My Expense History</极>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Amount</th>
+                                            <th>Date</th>
+                                            <th>Description</th>
+                                            <th>Document</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employee-expense-list">
+                                        <!-- Expenses will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Asset Management Section -->
+            <div class="section" id="assets">
+                <h2 class="mb-4" id="asset-header">Asset Management</h2>
+                
+                <!-- Admin Asset View -->
+                <div id="admin-asset-view">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Assign New Asset</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="asset-form">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Employee</label>
+                                            <select class="form-select" id="asset-employee">
+                                                <!-- Employees will be populated here -->
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Asset Type</label>
+                                            <select class="form-select" id="asset-type">
+                                                <option value="laptop">Laptop</option>
+                                                <option value="mobile">Mobile Phone</option>
+                                                <option value="tablet">Tablet</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Asset Name</label>
+                                            <input type="text" class="form-control"极="asset-name" placeholder="e.g., Dell Latitude 5400">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Asset ID</label>
+                                            <input type="text" class="form-control" id="asset-id" placeholder="e.g., LAP1408">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Assign Date</label>
+                                            <input type="date" class="form-control" id="asset-assign-date">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Return Date (if known)</label>
+                                            <input type="date" class="form-control" id="asset-return-date">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Notes</label>
+                                    <textarea class="form-control" id="asset-notes" rows="3" placeholder="Any additional notes"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Assign Asset</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Asset Assignment History</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Asset ID</th>
+                                            <th>Asset Name</th>
+                                            <th>Assigned To</th>
+                                            <th>Assign Date</th>
+                                            <th>Return Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-asset-list">
+                                        <!-- Assets will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Asset View -->
+                <div id="employee-asset-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">My Assigned Assets</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <极>Asset ID</th>
+                                            <th>Asset Name</th>
+                                            <th>Type</th>
+                                            <th>Assign Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employee-asset-list">
+                                        <!-- Assets will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary Management Section -->
+            <div class="section" id="salary">
+                <h2 class="mb-4" id="salary-header">Salary Management</h2>
+                
+                <!-- Admin Salary View -->
+                <div id="admin-salary-view">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Salary Records</h5>
+                            <button class="btn btn-primary" id="add-salary-btn">
+                                <i class="fas fa-plus me-1"></i> Add Salary Record
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Month</th>
+                                            <th>Basic Salary</th>
+                                            <th>Allowances</th>
+                                            <th>Deductions</th>
+                                            <th>Net Salary</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-salary-list">
+                                        <!-- Salary records will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Employee Salary View -->
+                <div id="employee-salary-view">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">My Salary History</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Month</th>
+                                            <th>Basic Salary</th>
+                                            <th>Allowances</th>
+                                            <th>Deductions</th>
+                                            <th>Net Salary</th>
+                                            <th>Status</th>
+                                            <th>Payslip</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="employee-salary-list">
+                                        <!-- Salary records will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Management Section (Admin Only) -->
+            <div class="section" id="employees">
+                <h2 class="mb-4">Employee Management</h2>
+                
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Add New Employee</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="employee-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Full Name</label>
+                                        <input type="text" class="form-control" id="employee-name" placeholder="Enter full name">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="employee-email" placeholder="Enter email address">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="employee-password" placeholder="Enter password">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Department</label>
+                                        <select class="form-select" id="employee-department">
+                                            <option value="Development">Development</option>
+                                            <option value="Marketing">Marketing</option>
+                                            <option value="Sales">Sales</option>
+                                            <option value="HR">Human Resources</option>
+                                            <option value="Finance">Finance</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Position</label>
+                                        <input type="text" class="form-control" id="employee-position" placeholder="Enter position">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Join Date</label>
+                                        <input type="date" class="form-control" id="employee-join-date">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Employee</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Employee List</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Department</th>
+                                        <th>Position</th>
+                                        <th>Join Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employee-list">
+                                    <!-- Employees will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Default admin credentials
+        const ADMIN_EMAIL = "admin@company.com";
+        const ADMIN_PASSWORD = "admin123";
+        
+        // Sample employee data (in a real app, this would come from a database)
+        let employees = [
+            { id: 1, name: "John Doe", email: "john@company.com", password: "john123", department: "Development", position: "Senior Developer", joinDate: "2022-01-15", status: "Active" },
+            { id: 2, name: "Jane Smith", email: "jane@company.com", password: "jane123", department: "Marketing", position: "Marketing Manager", joinDate: "2021-11-20", status: "Active" },
+            { id: 3, name: "Robert Johnson", email: "robert@company.com", password: "robert123", department: "Sales", position: "Sales Executive", joinDate: "2022-03-10", status: "Active" }
+        ];
+        
+        // Sample data for other sections
+        let tasks = [
+            { id: 1, employeeId: 1, title: "Website Redesign", description: "Redesign the company website", assignedDate: "2023-06-01", dueDate: "2023-06-15", status: "Pending" },
+            { id: 2, employeeId: 2, title: "Monthly Report", description: "Prepare monthly marketing report", assignedDate: "2023-06-05", dueDate: "2023-06-10", status: "Completed" }
+        ];
+        
+        let attendance = [
+            { id: 1, employeeId: 1, date: "2023-06-12", punchIn: "09:05 AM", punchOut: "06:02 PM", hoursWorked: "8h 57m", status: "Present" },
+            { id: 2, employeeId: 2, date: "2023-06-12", punchIn: "09:15 AM", punchOut: "05:45 PM", hoursWorked: "8h 30m", status: "Present" }
+        ];
+        
+        let expenses = [
+            { id: 1, employeeId: 1, category: "Food", amount: 450, date: "2023-06-10", description: "Team lunch", document: "receipt.pdf", status: "Pending" },
+            { id: 2, employeeId: 2, category: "Transport", amount: 300, date: "2023-06-09", description: "Cab fare", document: "receipt.docx", status: "Approved" }
+        ];
+        
+        let assets = [
+            { id: 1, employeeId: 1, assetId: "LAP1408", assetName: "Dell Latitude 5400", type: "Laptop", assignDate: "2023-01-15", returnDate: null, status: "Assigned" },
+            { id: 2, employeeId: 2, assetId: "LAP1420", assetName: "HP EliteBook 850", type: "Laptop", assignDate: "2023-02-10", returnDate: null, status: "Assigned" }
+        ];
+        
+        let salaries = [
+            { id: 1, employeeId: 1, month: "May 2023", basicSalary: 45000, allowances: 5000, deductions: 3000, netSalary: 47000, status: "Paid" },
+            { id: 2, employeeId: 2, month: "May 2023", basicSalary: 50000, allowances: 6000, deductions: 4000, netSalary: 52000, status: "Paid" }
+        ];
+        
+        // Current user info
+        let currentUser = null;
+        
+        // DOM elements
+        const loginSection = document.getElementById('login-section');
+        const dashboardSection = document.getElementById('dashboard-section');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const adminMenu = document.getElementById('admin-menu');
+        const employeeMenu = document.getElementById('employee-menu');
+        const navbarUsername = document.getElementById('navbar-username');
+        const navbarRole = document.getElementById('navbar-role');
+        const sidebarUsername = document.getElementById('sidebar-username');
+        const notification = document.getElementById('notification');
+        const notificationMsg = document.getElementById('notification-msg');
+        
+        // Section navigation
+        const sectionLinks = document.querySelectorAll('a[data-section]');
+        const sections = document.querySelectorAll('.section');
+        
+        // Initialize the application
+        function initApp() {
+            // Load employee dropdowns
+            loadEmployeeDropdowns();
+            
+            // Load data for all sections
+            loadDashboardData();
+            loadTaskData();
+            loadAttendanceData();
+            loadExpenseData();
+            loadAssetData();
+            loadSalaryData();
+            loadEmployeeList();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Start clock for employee attendance
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+        
+        // Load employee dropdowns
+        function loadEmployeeDropdowns() {
+            const taskEmployee = document.getElementById('task-employee');
+            const assetEmployee = document.getElementById('asset-employee');
+            const attendanceEmployee = document.getElementById('attendance-employee');
+            
+            // Clear existing options
+            taskEmployee.innerHTML = '';
+            assetEmployee.innerHTML = '';
+            attendanceEmployee.innerHTML = '<option value="all">All Employees</option>';
+            
+            // Add employees to dropdowns
+            employees.forEach(employee => {
+                const option = document.createElement('option');
+                option.value = employee.id;
+                option.textContent = `${employee.name} (${employee.email})`;
+                
+                taskEmployee.appendChild(option.cloneNode(true));
+                assetEmployee.appendChild(option.cloneNode(true));
+                
+                const attendanceOption = option.cloneNode(true);
+                attendanceEmployee.appendChild(attendanceOption);
+            });
+        }
+        
+        // Load dashboard data
+        function loadDashboardData() {
+            if (!currentUser) return;
+            
+            // Update stats
+            const pendingTasks = tasks.filter(task => 
+                task.status === "Pending" && 
+                (currentUser.role === "admin" || task.employeeId === currentUser.id)
+            ).length;
+            
+            const attendanceDays = attendance.filter(record => 
+                record.employeeId === currentUser.id
+            ).length;
+            
+            const pendingExpenses = expenses.filter(expense => 
+                expense.status === "Pending" && 
+                (currentUser.role === "admin" || expense.employeeId === currentUser.id)
+            ).length;
+            
+            const assignedAssets = assets.filter(asset => 
+                asset.employeeId === currentUser.id
+            ).length;
+            
+            document.getElementById('task-count').textContent = pendingTasks;
+            document.getElementById('attendance-days').textContent = attendanceDays;
+            document.getElementById('expense-pending').textContent = pendingExpenses;
+            document.getElementById('asset-count').textContent = assignedAssets;
+            
+            // Load recent tasks
+            const recentTasks = document.getElementById('recent-tasks');
+            recentTasks.innerHTML = '';
+            
+            const userTasks = tasks.filter(task => 
+                currentUser.role === "admin" || task.employeeId === currentUser.id
+            ).slice(0, 3);
+            
+            userTasks.forEach(task => {
+                const employee = employees.find(emp => emp.id === task.employeeId);
+                const taskElement = document.createElement('div');
+                taskElement.className = 'list-group-item';
+                taskElement.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${task.title}</h6>
+                        <span class="badge ${task.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${task.status}</span>
+                    </div>
+                    <p class="mb-1">${currentUser.role === "admin" ? `Assigned to: ${employee.name}` : task.description}</p>
+                    <small>Due: ${task.dueDate}</small>
+                `;
+                recentTasks.appendChild(taskElement);
+            });
+            
+            // Load recent expenses
+            const recentExpenses = document.getElementById('recent-expenses');
+            recentExpenses.innerHTML = '';
+            
+            const userExpenses = expenses.filter(expense => 
+                currentUser.role === "admin" || expense.employeeId === currentUser.id
+            ).slice(0, 3);
+            
+            userExpenses.forEach(expense => {
+                const employee = employees.find(emp => emp.id === expense.employeeId);
+                const expenseElement = document.createElement('div');
+                expenseElement.className = 'list-group-item';
+                expenseElement.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${expense.category} Expense</h6>
+                        <span class="badge ${expense.status === 'Pending' ? 'bg-warning' : expense.status === 'Approved' ? 'bg-success' : 'bg-danger'}">${expense.status}</span>
+                    </div>
+                    <p class="mb-1">${currentUser.role === "admin" ? `Submitted by: ${employee.name}` : expense.description}</p>
+                    <small>Amount: ₹${expense.amount} | Date: ${expense.date}</small>
+                `;
+                recentExpenses.appendChild(expenseElement);
+            });
+        }
+        
+        // Load task data
+        function loadTaskData() {
+            if (!currentUser) return;
+            
+            // Admin task view
+            if (currentUser.role === "admin") {
+                const adminTaskList = document.getElementById('admin-task-list');
+                adminTaskList.innerHTML = '';
+                
+                tasks.forEach(task => {
+                    const employee = employees.find(emp => emp.id === task.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${employee.name}</td>
+                        <td>${task.title}</td>
+                        <td>${task.assignedDate}</td>
+                        <td>${task.dueDate}</td>
+                        <td><span class="badge ${task.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${task.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary">View</button>
+                            <button class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    `;
+                    adminTaskList.appendChild(row);
+                });
+            } 
+            // Employee task view
+            else {
+                const employeeTaskList = document.getElementById('employee-task-list');
+                employeeTaskList.innerHTML = '';
+                
+                const userTasks = tasks.filter(task => task.employeeId === currentUser.id);
+                
+                userTasks.forEach(task => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${task.title}</td>
+                        <td>${task.assignedDate}</td>
+                        <td>${task.dueDate}</td>
+                        <td><span class="badge ${task.status === 'Pending' ? 'bg-warning' : 'bg-success'}">${task.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary">Update Status</button>
+                        </td>
+                    `;
+                    employeeTaskList.appendChild(row);
+                });
+            }
+        }
+        
+        // Load attendance data
+        function loadAttendanceData() {
+            if (!currentUser) return;
+            
+            // Admin attendance view
+            if (currentUser.role === "admin") {
+                const adminAttendanceList = document.getElementById('admin-attendance-list');
+                adminAttendanceList.innerHTML = '';
+                
+                attendance.forEach(record => {
+                    const employee = employees.find(emp => emp.id === record.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${employee.name}</td>
+                        <td>${record.date}</td>
+                        <td>${record.punchIn}</td>
+                        <td>${record.punchOut}</td>
+                        <td>${record.hoursWorked}</td>
+                        <td><span class="badge ${record.status === 'Present' ? 'bg-success' : 'bg-danger'}">${record.status}</span></td>
+                    `;
+                    adminAttendanceList.appendChild(row);
+                });
+            } 
+            // Employee attendance view
+            else {
+                const employeeAttendanceList = document.getElementById('employee-attendance-list');
+                employeeAttendanceList.innerHTML = '';
+                
+                const userAttendance = attendance.filter(record => record.employeeId === currentUser.id);
+                
+                userAttendance.forEach(record => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${record.date}</td>
+                        <td>${record.punchIn}</td>
+                        <td>${record.punchOut}</td>
+                        <td>${record.hoursWorked}</td>
+                        <td><span class="badge ${record.status === 'Present' ? 'bg-success' : 'bg-danger'}">${record.status}</span></td>
+                    `;
+                    employeeAttendanceList.appendChild(row);
+                });
+            }
+        }
+        
+        // Load expense data
+        function loadExpenseData() {
+            if (!currentUser) return;
+            
+            // Admin expense view
+            if (currentUser.role === "admin") {
+                const adminExpenseList = document.getElementById('admin-expense-list');
+                adminExpenseList.innerHTML = '';
+                
+                expenses.forEach(expense => {
+                    const employee = employees.find(emp => emp.id === expense.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${employee.name}</td>
+                        <td>${expense.category}</td>
+                        <td>₹${expense.amount}</td>
+                        <td>${expense.date}</td>
+                        <td>${expense.description}</td>
+                        <td><a href="#" class="btn btn-sm btn-info">View</a></td>
+                        <td><span class="badge ${expense.status === 'Pending' ? 'bg-warning' : expense.status === 'Approved' ? 'bg-success' : 'bg-danger'}">${expense.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-success">Approve</button>
+                            <button class="btn btn-sm btn-danger">Reject</button>
+                        </td>
+                    `;
+                    
+                    // Highlight expenses over limit
+                    if ((expense.category === 'food' || expense.category === 'transport') && expense.amount > 500) {
+                        row.classList.add('table-danger');
+                    }
+                    
+                    adminExpenseList.appendChild(row);
+                });
+            } 
+            // Employee expense view
+            else {
+                const employeeExpenseList = document.getElementById('employee-expense-list');
+                employeeExpenseList.innerHTML = '';
+                
+                const userExpenses = expenses.filter(expense => expense.employeeId === currentUser.id);
+                
+                userExpenses.forEach(expense => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${expense.category}</td>
+                        <td>₹${expense.amount}</td>
+                        <td>${expense.date}</td>
+                        <td>${expense.description}</td>
+                        <td><a href="#" class="btn btn-sm btn-info">View</a></td>
+                        <td><span class="badge ${expense.status === 'Pending' ? 'bg-warning' : expense.status === 'Approved' ? 'bg-success' : 'bg-danger'}">${expense.status}</span></td>
+                    `;
+                    employeeExpenseList.appendChild(row);
+                });
+            }
+        }
+        
+        // Load asset data
+        function loadAssetData() {
+            if (!currentUser) return;
+            
+            // Admin asset view
+            if (currentUser.role === "admin") {
+                const adminAssetList = document.getElementById('admin-asset-list');
+                adminAssetList.innerHTML = '';
+                
+                assets.forEach(asset => {
+                    const employee = employees.find(emp => emp.id === asset.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${asset.assetId}</td>
+                        <td>${asset.assetName}</td>
+                        <td>${employee.name}</td>
+                        <td>${asset.assignDate}</td>
+                        <td>${asset.returnDate || '-'}</td>
+                        <td><span class="badge ${asset.status === 'Assigned' ? 'bg-success' : 'bg-info'}">${asset.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary">View</button>
+                            <button class="btn btn-sm btn-warning">Mark Returned</button>
+                        </td>
+                    `;
+                    adminAssetList.appendChild(row);
+                });
+            } 
+            // Employee asset view
+            else {
+                const employeeAssetList = document.getElementById('employee-asset-list');
+                employeeAssetList.innerHTML = '';
+                
+                const userAssets = assets.filter(asset => asset.employeeId === currentUser.id);
+                
+                userAssets.forEach(asset => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${asset.assetId}</td>
+                        <td>${asset.assetName}</td>
+                        <td>${asset.type}</td>
+                        <td>${asset.assignDate}</td>
+                        <极><span class="badge ${asset.status === 'Assigned' ? 'bg-success' : 'bg-info'}">${asset.status}</span></td>
+                    `;
+                    employeeAssetList.appendChild(row);
+                });
+            }
+        }
+        
+        // Load salary data
+        function loadSalaryData() {
+            if (!currentUser) return;
+            
+            // Admin salary view
+            if (currentUser.role === "admin") {
+                const adminSalaryList = document.getElementById('admin-salary-list');
+                adminSalaryList.innerHTML = '';
+                
+                salaries.forEach(salary => {
+                    const employee = employees.find(emp => emp.id === salary.employeeId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${employee.name}</td>
+                        <td>${salary.month}</td>
+                        <td>₹${salary.basicSalary}</td>
+                        <td>₹${salary.allowances}</td>
+                        <td>₹${salary.deductions}</td>
+                        <td>₹${salary.netSalary}</td>
+                        <td><span class="badge ${salary.status === 'Paid' ? 'bg-success' : 'bg-warning'}">${salary.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary">View</button>
+                            <button class="btn btn-sm btn-warning">Edit</button>
+                        </td>
+                    `;
+                    adminSalaryList.appendChild(row);
+                });
+            } 
+            // Employee salary view
+            else {
+                const employeeSalaryList = document.getElementById('employee-salary-list');
+                employeeSalaryList.innerHTML = '';
+                
+                const userSalaries = salaries.filter(salary => salary.employeeId === currentUser.id);
+                
+                userSalaries.forEach(salary => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${salary.month}</td>
+                        <td>₹${salary.basicSalary}</td>
+                        <td>₹${salary.allowances}</td>
+                        <td>₹${salary.deductions}</td>
+                        <td>₹${salary.netSalary}</td>
+                        <td><span class="badge ${salary.status === 'Paid' ? 'bg-success' : 'bg-warning'}">${salary.status}</span></td>
+                        <td><button class="btn btn-sm btn-info">Download</button></td>
+                    `;
+                    employeeSalaryList.appendChild(row);
+                });
+            }
+        }
+        
+        // Load employee list
+        function loadEmployeeList() {
+            if (!currentUser || currentUser.role !== "admin") return;
+            
+            const employeeList = document.getElementById('employee-list');
+            employeeList.innerHTML = '';
+            
+            employees.forEach(employee => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>EMP${employee.id.toString().padStart(3, '0')}</td>
+                    <td>${employee.name}</td>
+                    <td>${employee.email}</td>
+                    <td>${employee.department}</td>
+                    <td>${employee.position}</td>
+                    <td>${employee.joinDate}</td>
+                    <td><span class="badge bg-success">${employee.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary">View</button>
+                        <button class="btn btn-sm btn-warning">Edit</button>
+                        <button class="btn btn-sm btn-danger">Delete</button>
+                    </td>
+                `;
+                employeeList.appendChild(row);
+            });
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Login functionality
+            loginBtn.addEventListener('click', function() {
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                const role = document.getElementById('login-role').value;
+                
+                if (!email || !password) {
+                    showNotification('Please enter both email and password', 'danger');
+                    return;
+                }
+                
+                if (role === 'admin') {
+                    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                        currentUser = { email, role: 'admin', name: 'Admin User' };
+                        showDashboard();
+                    } else {
+                        showNotification('Invalid admin credentials', 'danger');
+                    }
+                } else {
+                    // Employee login
+                    const employee = employees.find(emp => emp.email === email && emp.password === password);
+                    if (employee) {
+                        currentUser = { 
+                            id: employee.id, 
+                            email: employee.email, 
+                            role: 'employee', 
+                            name: employee.name,
+                            department: employee.department,
+                            position: employee.position
+                        };
+                        showDashboard();
+                    } else {
+                        showNotification('Invalid employee credentials', 'danger');
+                    }
+                }
+            });
+            
+            // Logout functionality
+            logoutBtn.addEventListener('click', function() {
+                currentUser = null;
+                loginSection.style.display = 'flex';
+                dashboardSection.style.display = 'none';
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+            });
+            
+            // Section navigation
+            sectionLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active link
+                    sectionLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    const sectionId = this.getAttribute('data-section');
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === sectionId) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Task form submission
+            const taskForm = document.getElementById('task-form');
+            if (taskForm) {
+                taskForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const employeeId = parseInt(document.getElementById('task-employee').value);
+                    const title = document.getElementById('task-title').value;
+                    const description = document.getElementById('task-description').value;
+                    const dueDate = document.getElementById('task-due-date').value;
+                    
+                    if (!employeeId || !title || !dueDate) {
+                        showNotification('Please fill all required fields', 'danger');
+                        return;
+                    }
+                    
+                    // Add new task
+                    const newTask = {
+                        id: tasks.length + 1,
+                        employeeId,
+                        title,
+                        description,
+                        assignedDate: new Date().toISOString().split('T')[0],
+                        dueDate,
+                        status: 'Pending'
+                    };
+                    
+                    tasks.push(newTask);
+                    loadTaskData();
+                    loadDashboardData();
+                    
+                    showNotification('Task assigned successfully', 'success');
+                    taskForm.reset();
+                });
+            }
+            
+            // Expense form submission
+            const expenseForm = document.getElementById('expense-form');
+            if (expenseForm) {
+                expenseForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const category = document.getElementById('expense-category').value;
+                    const amount = parseInt(document.getElementById('expense-amount').value);
+                    const date = document.getElementById('expense-date').value;
+                    const description = document.getElementById('expense-description').value;
+                    
+                    if (!category || !amount || !date || !description) {
+                        showNotification('Please fill all required fields', 'danger');
+                        return;
+                    }
+                    
+                    if ((category === 'food' || category === 'transport') && amount > 500) {
+                        showNotification(`${category} expense cannot exceed ₹500`, 'danger');
+                        return;
+                    }
+                    
+                    // Add new expense
+                    const newExpense = {
+                        id: expenses.length + 1,
+                        employeeId: currentUser.id,
+                        category,
+                        amount,
+                        date,
+                        description,
+                        document: 'receipt.pdf', // In a real app, this would be the uploaded file
+                        status: 'Pending'
+                    };
+                    
+                    expenses.push(newExpense);
+                    loadExpenseData();
+                    loadDashboardData();
+                    
+                    showNotification('Expense submitted for approval', 'success');
+                    expenseForm.reset();
+                });
+            }
+            
+            // Asset form submission
+            const assetForm = document.getElementById('asset-form');
+            if (assetForm) {
+                assetForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const employeeId = parseInt(document.getElementById('asset-employee').value);
+                    const type = document.getElementById('asset-type').value;
+                    const assetName = document.getElementById('asset-name').value;
+                    const assetId = document.getElementById('asset-id').value;
+                    const assignDate = document.getElementById('asset-assign-date').value;
+                    const returnDate = document.getElementById('asset-return-date').value;
+                    const notes = document.getElementById('asset-notes').value;
+                    
+                    if (!employeeId || !type || !assetName || !assetId || !assignDate) {
+                        showNotification('Please fill all required fields', 'danger');
+                        return;
+                    }
+                    
+                    // Add new asset
+                    const newAsset = {
+                        id: assets.length + 1,
+                        employeeId,
+                        assetId,
+                        assetName,
+                        type,
+                        assignDate,
+                        returnDate: returnDate || null,
+                        notes,
+                        status: 'Assigned'
+                    };
+                    
+                    assets.push(newAsset);
+                    loadAssetData();
+                    loadDashboardData();
+                    
+                    showNotification('Asset assigned successfully', 'success');
+                    assetForm.reset();
+                });
+            }
+            
+            // Employee form submission
+            const employeeForm = document.getElementById('employee-form');
+            if (employeeForm) {
+                employeeForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const name = document.getElementById('employee-name').value;
+                    const email = document.getElementById('employee-email').value;
+                    const password = document.getElementById('employee-password').value;
+                    const department = document.getElementById('employee-department').value;
+                    const position = document.getElementById('employee-position').value;
+                    const joinDate = document.getElementById('employee-join-date').value;
+                    
+                    if (!name || !email || !password || !department || !position || !joinDate) {
+                        showNotification('Please fill all required fields', 'danger');
+                        return;
+                    }
+                    
+                    // Check if email already exists
+                    if (employees.some(emp => emp.email === email)) {
+                        showNotification('Employee with this email already exists', 'danger');
+                        return;
+                    }
+                    
+                    // Add new employee
+                    const newEmployee = {
+                        id: employees.length + 1,
+                        name,
+                        email,
+                        password,
+                        department,
+                        position,
+                        joinDate,
+                        status: 'Active'
+                    };
+                    
+                    employees.push(newEmployee);
+                    loadEmployeeList();
+                    loadEmployeeDropdowns();
+                    
+                    showNotification('Employee added successfully', 'success');
+                    employeeForm.reset();
+                });
+            }
+            
+            // Punch in/out functionality
+            const punchInBtn = document.getElementById('punch-in-btn');
+            const punchOutBtn = document.getElementById('punch-out-btn');
+            
+            if (punchInBtn) {
+                punchInBtn.addEventListener('click', function() {
+                    const now = new Date();
+                    const today = now.toISOString().split('T')[0];
+                    const time = now.toLocaleTimeString();
+                    
+                    // Check if already punched in today
+                    const todayRecord = attendance.find(record => 
+                        record.employeeId === currentUser.id && record.date === today
+                    );
+                    
+                    if (todayRecord) {
+                        showNotification('You have already punched in today', 'warning');
+                        return;
+                    }
+                    
+                    // Add new attendance record
+                    const newAttendance = {
+                        id: attendance.length + 1,
+                        employeeId: currentUser.id,
+                        date: today,
+                        punchIn: time,
+                        punchOut: '-',
+                        hoursWorked: '-',
+                        status: 'Present'
+                    };
+                    
+                    attendance.push(newAttendance);
+                    loadAttendanceData();
+                    loadDashboardData();
+                    
+                    document.getElementById('punch-in-time').textContent = time;
+                    document.getElementById('attendance-status').textContent = 'Present';
+                    document.getElementById('attendance-status').className = 'badge bg-success';
+                    
+                    punchInBtn.disabled = true;
+                    punchOutBtn.disabled = false;
+                    
+                    showNotification('Punch in recorded successfully', 'success');
+                });
+            }
+            
+            if (punchOutBtn) {
+                punchOutBtn.addEventListener('click', function() {
+                    const now = new Date();
+                    const today = now.toISOString().split('T')[0];
+                    const time = now.toLocaleTimeString();
+                    
+                    // Find today's record
+                    const todayRecord = attendance.find(record => 
+                        record.employeeId === currentUser.id && record.date === today
+                    );
+                    
+                    if (!todayRecord) {
+                        showNotification('Please punch in first', 'warning');
+                        return;
+                    }
+                    
+                    if (todayRecord.punchOut !== '-') {
+                        showNotification('You have already punched out today', 'warning');
+                        return;
+                    }
+                    
+                    // Calculate hours worked
+                    const punchInTime = new Date(`${today}T${todayRecord.punchIn}`);
+                    const punchOutTime = new Date();
+                    const hoursWorked = (punchOutTime - punchInTime) / (1000 * 60 * 60);
+                    const hours = Math.floor(hoursWorked);
+                    const minutes = Math.floor((hoursWorked - hours) * 60);
+                    
+                    // Update record
+                    todayRecord.punchOut = time;
+                    todayRecord.hoursWorked = `${hours}h ${minutes}m`;
+                    
+                    loadAttendanceData();
+                    
+                    punchOutBtn.disabled = true;
+                    
+                    showNotification('Punch out recorded successfully', 'success');
+                });
+            }
+        }
+        
+        // Show dashboard based on user role
+        function showDashboard() {
+            loginSection.style.display = 'none';
+            dashboardSection.style.display = 'block';
+            
+            // Update UI with user info
+            navbarUsername.textContent = currentUser.name;
+            sidebarUsername.textContent = currentUser.name;
+            navbarRole.textContent = currentUser.role === 'admin' ? 'Admin' : 'Employee';
+            
+            // Show appropriate menu
+            if (currentUser.role === 'admin') {
+                adminMenu.style.display = 'block';
+                employeeMenu.style.display = 'none';
+                
+                // Show admin views
+                document.getElementById('admin-task-view').style.display = 'block';
+                document.getElementById('employee-task-view').style.display = 'none';
+                document.getElementById('task-header').textContent = 'Task Management';
+                
+                document.getElementById('admin-attendance-view').style.display = 'block';
+                document.getElementById('employee-attendance-view').style.display = 'none';
+                document.getElementById('attendance-header').textContent = 'Attendance Management';
+                
+                document.getElementById('admin-expense-view').style.display = 'block';
+                document.getElementById('employee-expense-view').style.display = 'none';
+                document.getElementById('expense-header').textContent = 'Expense Approval';
+                
+                document.getElementById('admin-asset-view').style.display = 'block';
+                document.getElementById('employee-asset-view').style.display = 'none';
+                document.getElementById('asset-header').textContent = 'Asset Management';
+                
+                document.getElementById('admin-salary-view').style.display = 'block';
+                document.getElementById('employee-salary-view').style.display = 'none';
+                document.getElementById('salary-header').textContent = 'Salary Management';
+                
+                document.getElementById('employees').style.display = 'block';
+            } else {
+                adminMenu.style.display = 'none';
+                employeeMenu.style.display = 'block';
+                
+                // Show employee views
+                document.getElementById('admin-task-view').style.display = 'none';
+                document.getElementById('employee-task-view').style.display = 'block';
+                document.getElementById('task-header').textContent = 'My Tasks';
+                
+                document.getElementById('admin-attendance-view').style.display = 'none';
+                document.getElementById('employee-attendance-view').style.display = 'block';
+                document.getElementById('attendance-header').textContent = 'My Attendance';
+                
+                document.getElementById('admin-expense-view').style.display = 'none';
+                document.getElementById('employee-expense-view').style.display = 'block';
+                document.getElementById('expense-header').textContent = 'My Expense Claims';
+                
+                document.getElementById('admin-asset-view').style.display = 'none';
+                document.getElementById('employee-asset-view').style.display = 'block';
+                document.getElementById('asset-header').textContent = 'My Assets';
+                
+                document.getElementById('admin-salary-view').style.display = 'none';
+                document.getElementById('employee-salary-view').style.display = 'block';
+                document.getElementById('salary-header').textContent = 'My Salary Details';
+                
+                document.getElementById('employees').style.display = 'none';
+            }
+            
+            // Initialize the application
+            initApp();
+            
+            showNotification(`Welcome back, ${currentUser.name}!`, 'success');
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            notificationMsg.textContent = message;
+            notification.className = `alert alert-${type} notification`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Update clock for attendance
+        function updateClock() {
+            const now = new Date();
+            const timeElem = document.getElementById('current-time');
+            const dateElem = document.getElementById('current-date');
+            
+            if (timeElem) {
+                timeElem.textContent = now.toLocaleTimeString();
+            }
+            
+            if (dateElem) {
+                dateElem.textContent = now.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            }
+        }
+    </script>
+</body>
+</html>
